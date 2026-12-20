@@ -2,7 +2,7 @@ class Zaimanhua extends ComicSource {
   // 基础信息
   name = "再漫画";
   key = "zaimanhua";
-  version = "1.0.2";
+  version = "1.0.3";
   minAppVersion = "1.0.0";
   url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/zaimanhua.js";
 
@@ -396,6 +396,12 @@ class Zaimanhua extends ComicSource {
       const data = JSON.parse(res.body).data.data;
       return { images: data.page_url_hd || data.page_url };
     },
+
+    // 图床 images.zaimanhua.com（火山引擎 CDN）无防盗链，裸请求即可；
+    // 但部分代理出口下 https 握手会被终止（HandshakeException），
+    // 故补浏览器头，失败时回退 http 直连（沙盒实测 http 同样 200 出图）。
+    onImageLoad: (url) => this.imageConfig(url),
+    onThumbnailLoad: (url) => this.imageConfig(url),
     
     loadComments: async (comicId, subId, page, replyTo) => {
       try {
@@ -510,6 +516,31 @@ class Zaimanhua extends ComicSource {
       return "ok";
     },
   };
+
+  imageConfig(url) {
+    const headers = {
+      "User-Agent":
+        "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 " +
+        "(KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36",
+      "Referer": "https://www.zaimanhua.com/",
+    };
+    let step = 0;
+    return {
+      url,
+      headers,
+      onLoadFailed: () => {
+        step++;
+        if (step === 1 && url.startsWith("https://")) {
+          return { url: "http://" + url.slice(8), headers };
+        }
+        if (step === 2) {
+          const u = url.replace(/^https:\/\//, "http://");
+          return { url: u + (u.includes("?") ? "&" : "?") + "_r=" + Date.now(), headers };
+        }
+        return null;
+      },
+    };
+  }
 
   settings = {
     signTask: {

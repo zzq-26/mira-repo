@@ -46,5 +46,13 @@
     "version": "1.1.0",
     "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录 [需登录/自备服务器，见 README]",
     "sha256": "042be540dedfae413582e8fe0504ccc23b17fee94062bfa200f982a31ceb3ec8"
+  },
+  {
+    "name": "嗨皮漫画",
+    "fileName": "happy.js",
+    "key": "happy",
+    "version": "1.0.1",
+    "description": "[站点已永久关站 2026-08，域名失效无镜像，建议删除]",
+    "sha256": "2f025586eb155e36c2e90f121709945751cbcfa2de1c0e4f413a8dc59a0f59c4"
   }
 ]

@@ -5,7 +5,7 @@ class Baozi extends ComicSource {
   // 唯一标识符
   key = "baozi";
 
-  version = "1.1.7";
+  version = "1.1.8";
 
   minAppVersion = "1.0.0";
 
@@ -121,12 +121,12 @@ class Baozi extends ComicSource {
 
   /// 解析漫画列表
   parseComic(e) {
-    let url = e.querySelector("a").attributes["href"];
+    let url = e.querySelector("a")?.attributes["href"] || "";
     let id = url.split("/").pop();
-    let title = e.querySelector("h3").text.trim();
-    let cover = e.querySelector("a > amp-img").attributes["src"];
+    let title = e.querySelector("h3")?.text.trim() || "";
+    let cover = e.querySelector("a > amp-img")?.attributes["src"] || "";
     let tags = e.querySelectorAll("div.tabs > span").map((e) => e.text.trim());
-    let description = e.querySelector("small").text.trim();
+    let description = e.querySelector("small")?.text.trim() || "";
     return {
       id: id,
       title: title,
@@ -166,13 +166,16 @@ class Baozi extends ComicSource {
         let parts = document.querySelectorAll("div.index-recommend-items");
         let result = {};
         for (let part of parts) {
-          let title = part.querySelector("div.catalog-title").text.trim();
+          let title = part.querySelector(".catalog-title")?.text.trim() || "推荐";
           let comics = part
             .querySelectorAll("div.comics-card")
             .map((e) => this.parseComic(e));
           if (comics.length > 0) {
             result[title] = comics;
           }
+        }
+        if (Object.keys(result).length === 0) {
+          throw "包子漫画首页未解析到内容，站点可能拦截或改版，请切换主域名后重试";
         }
         return result;
       },
@@ -349,23 +352,23 @@ class Baozi extends ComicSource {
       }
       let document = new HtmlDocument(res.body);
       function parseComic(e) {
-        let title = e.querySelector("h4 > a").text.trim();
-        let url = e.querySelector("h4 > a").attributes["href"];
+        let title = e.querySelector("h4 > a")?.text.trim() || "";
+        let url = e.querySelector("h4 > a")?.attributes["href"] || "";
         let id = url.split("/").pop();
         let author = e
           .querySelector("div.info > ul")
-          .children[1].text.split("：")[1]
-          .trim();
+          .children[1]?.text.split("：")[1]
+          ?.trim() || "";
         let description = e
           .querySelector("div.info > ul")
-          .children[4].children[0].text.trim();
+          .children[4]?.children[0]?.text.trim() || "";
 
         return {
           id: id,
           title: title,
           subTitle: author,
           description: description,
-          cover: e.querySelector("amp-img").attributes["src"],
+          cover: e.querySelector("amp-img")?.attributes["src"] || "",
         };
       }
       let comics = document
@@ -388,12 +391,12 @@ class Baozi extends ComicSource {
       }
       let document = new HtmlDocument(res.body);
 
-      let title = document.querySelector("h1.comics-detail__title").text.trim();
+      let title = document.querySelector("h1.comics-detail__title")?.text.trim() || "";
       let cover = document.querySelector("div.l-content > div > div > amp-img")
-        .attributes["src"];
+        ?.attributes["src"] || "";
       let author = document
         .querySelector("h2.comics-detail__author")
-        .text.trim();
+        ?.text.trim() || "";
       let tags = document
         .querySelectorAll("div.tag-list > span")
         .map((e) => e.text.trim());
@@ -426,7 +429,7 @@ class Baozi extends ComicSource {
       }
       let description = document
         .querySelector("p.comics-detail__desc")
-        .text.trim();
+        ?.text.trim() || "";
       let chapters = new Map();
       let i = 0;
       for (let c of document.querySelectorAll(
@@ -454,9 +457,9 @@ class Baozi extends ComicSource {
       let recommend = [];
       for (let c of document.querySelectorAll("div.recommend--item")) {
         if (c.querySelectorAll("div.tag-comic").length > 0) {
-          let title = c.querySelector("span").text.trim();
-          let cover = c.querySelector("amp-img").attributes["src"];
-          let url = c.querySelector("a").attributes["href"];
+          let title = c.querySelector("span")?.text.trim() || "";
+          let cover = c.querySelector("amp-img")?.attributes["src"] || "";
+          let url = c.querySelector("a")?.attributes["href"] || "";
           let id = url.split("/").pop();
           recommend.push({
             id: id,

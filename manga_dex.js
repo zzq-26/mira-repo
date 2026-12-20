@@ -8,7 +8,7 @@ class MangaDex extends ComicSource {
     // unique id of the source
     key = "manga_dex"
 
-    version = "1.2.0"
+    version = "1.2.1"
 
     minAppVersion = "1.6.0"
 
@@ -18,6 +18,27 @@ class MangaDex extends ComicSource {
     comicsPerPage = 20
 
     api = {
+        fetchJson: async (url) => {
+            let res = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36',
+                    'Referer': 'https://mangadex.org/'
+                }
+            })
+            let text = await res.text()
+            let trimmed = (text || '').trimStart()
+            if (!res.ok || trimmed.startsWith('<')) {
+                // Cloudflare 挑战/拦截页是 HTML，直接 JSON.parse 会报
+                // SyntaxError: unexpected token '<'，用户看不懂。
+                throw new Error(`MangaDex 接口返回异常（状态码 ${res.status}），可能是当前网络/代理出口被 Cloudflare 拦截，请换个节点或关代理用流量重试`)
+            }
+            try {
+                return JSON.parse(text)
+            } catch (_) {
+                throw new Error(`MangaDex 接口返回了非 JSON 内容（状态码 ${res.status}），可能是当前网络/代理出口被拦截，请换个节点或关代理用流量重试`)
+            }
+        },
         parseComic: (data) => {
             let id = data['id']
             let titles = {}
@@ -102,8 +123,7 @@ class MangaDex extends ComicSource {
             if (page && page > 1) {
                 popularUrl += `&offset=${(page - 1) * this.comicsPerPage}`
             }
-            let res = await fetch(popularUrl)
-            let data = await res.json()
+            let data = await this.api.fetchJson(popularUrl)
             let total = data['total']
             let maxPage = Math.ceil(total / this.comicsPerPage)
             let comics = []
@@ -126,8 +146,7 @@ class MangaDex extends ComicSource {
             if (page && page > 1) {
                 recentUrl += `&offset=${(page - 1) * this.comicsPerPage}`
             }
-            let res = await fetch(recentUrl)
-            let data = await res.json()
+            let data = await this.api.fetchJson(recentUrl)
             let total = data['total']
             let maxPage = Math.ceil(total / this.comicsPerPage)
             let comics = []
@@ -152,8 +171,7 @@ class MangaDex extends ComicSource {
             if (page && page > 1) {
                 updatedUrl += `&offset=${(page - 1) * this.comicsPerPage}`
             }
-            let res = await fetch(updatedUrl)
-            let data = await res.json()
+            let data = await this.api.fetchJson(updatedUrl)
             let total = data['total']
             let maxPage = Math.ceil(total / this.comicsPerPage)
             let comics = []
@@ -327,11 +345,7 @@ class MangaDex extends ComicSource {
             }
 
             let url = `https://api.mangadex.org/manga?${params.join("&")}`
-            let res = await fetch(url)
-            if (!res.ok) {
-                throw new Error("Network response was not ok")
-            }
-            let data = await res.json()
+            let data = await this.api.fetchJson(url)
             let total = data['total'] || 0
             let comics = []
             for (let comic of data['data'] || []) {
@@ -456,11 +470,7 @@ class MangaDex extends ComicSource {
                 if (keyword !== "")
                     url += `&title=${keyword}`
             }
-            let res = await fetch(url)
-            if (!res.ok) {
-                throw new Error("Network response was not ok")
-            }
-            let data = await res.json()
+            let data = await this.api.fetchJson(url)
             let total = data['total']
             let maxPage = Math.ceil(total / this.comicsPerPage)
             let comics = []
@@ -517,11 +527,7 @@ class MangaDex extends ComicSource {
     /// single comic related
     comic = {
         getComic: async (id) => {
-            let res = await fetch(`https://api.mangadex.org/manga/${id}?includes[]=cover_art&includes[]=artist&includes[]=author`)
-            if (!res.ok) {
-                throw new Error("Network response was not ok")
-            }
-            let data = await res.json()
+            let data = await this.api.fetchJson(`https://api.mangadex.org/manga/${id}?includes[]=cover_art&includes[]=artist&includes[]=author`)
             return this.api.parseComic(data['data'])
 
         },
@@ -533,11 +539,7 @@ class MangaDex extends ComicSource {
             let latest = null
             while (true) {
                 let url = `https://api.mangadex.org/manga/${id}/feed?limit=500&offset=${offset}&order[chapter]=asc&order[updatedAt]=asc`
-                let res = await fetch(url)
-                if (!res.ok) {
-                    throw new Error("Network response was not ok")
-                }
-                let data = await res.json()
+                let data = await this.api.fetchJson(url)
                 for (let chapter of data['data'] || []) {
                 let id = chapter['id']
                 let chapterId = chapter['attributes']['chapter'] ?? "Oneshot"
@@ -591,11 +593,7 @@ class MangaDex extends ComicSource {
             return labels[normalized] || normalized.toUpperCase()
         },
         getStats: async (id) => {
-            let res = await fetch(`https://api.mangadex.org/statistics/manga/${id}`)
-            if (!res.ok) {
-                throw new Error("Network response was not ok")
-            }
-            let data = await res.json()
+            let data = await this.api.fetchJson(`https://api.mangadex.org/statistics/manga/${id}`)
             let stats = data['statistics']?.[id] || {}
             let rating = stats['rating'] || {}
             let comments = stats['comments'] || {}
@@ -666,11 +664,7 @@ class MangaDex extends ComicSource {
             if (!epId) {
                 throw new Error("No chapter id provided")
             }
-            let res = await fetch(`https://api.mangadex.org/at-home/server/${epId}`)
-            if (!res.ok) {
-                throw new Error("Network response was not ok")
-            }
-            let data = await res.json()
+            let data = await this.api.fetchJson(`https://api.mangadex.org/at-home/server/${epId}`)
             let images = []
             this.imageFallbacks = this.imageFallbacks || {}
             let baseUrl = data['baseUrl'] || 'https://uploads.mangadex.org'

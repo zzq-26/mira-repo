@@ -10,7 +10,7 @@ class HotManga extends ComicSource {
 
     key = "hot_manga"
 
-    version = "1.0.0"
+    version = "1.0.1"
 
     minAppVersion = "1.6.0"
 
@@ -498,6 +498,48 @@ class HotManga extends ComicSource {
     }
 
     comic = {
+
+        // 图床 mangafunb.fun 裸请求 403，必须带 App 头（与拷贝同后端）
+        onImageLoad: (url, comicId, epId) => {
+            let headers = {
+                "User-Agent": "COPY/3.0.6",
+                "referer": "com.copymanga.app-3.0.6",
+                "source": "copyApp",
+                "version": "3.0.6",
+                "platform": "3",
+            }
+            let step = 0
+            return {
+                headers,
+                onLoadFailed: () => {
+                    step++
+                    if (step === 1 && url.startsWith("https://")) {
+                        return { url: "http://" + url.slice(8), headers }
+                    }
+                    return null
+                }
+            }
+        },
+        onThumbnailLoad: (url) => {
+            let headers = {
+                "User-Agent": "COPY/3.0.6",
+                "referer": "com.copymanga.app-3.0.6",
+                "source": "copyApp",
+                "version": "3.0.6",
+                "platform": "3",
+            }
+            let step = 0
+            return {
+                headers,
+                onLoadFailed: () => {
+                    step++
+                    if (step === 1 && url.startsWith("https://")) {
+                        return { url: "http://" + url.slice(8), headers }
+                    }
+                    return null
+                }
+            }
+        },
 
         loadInfo: async (id) => {
             let getChapters = async (id, groups) => {

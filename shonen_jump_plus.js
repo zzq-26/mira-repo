@@ -1,7 +1,7 @@
 class ShonenJumpPlus extends ComicSource {
   name = "少年ジャンプ＋";
   key = "shonen_jump_plus";
-  version = "1.1.2";
+  version = "1.1.3";
   minAppVersion = "1.2.1";
   url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/shonen_jump_plus.js";
 
@@ -49,65 +49,17 @@ class ShonenJumpPlus extends ComicSource {
       load: async () => {
         await this.ensureAuth();
 
-        const response = await this.graphqlRequest("HomeCacheable", {});
-
-        if (!response || !response.data || !response.data.homeSections) {
-          throw "Cannot fetch home sections";
+        // 非日本地区出口下 homeSections 返回空数组（沙盒与真机均实测），
+        // 排行榜拿不到时回退到搜索接口填充探索，别直接报错。
+        try {
+          const comics = await this.loadDailyRanking();
+          if (comics.length > 0) {
+            return { "Daily Ranking": comics };
+          }
+        } catch (_) {
+          // 落到下面的搜索回退
         }
-
-        const sections = response.data.homeSections;
-        const dailyRankingSection = sections.find((section) =>
-          section.__typename === "DailyRankingSection"
-        );
-
-        if (!dailyRankingSection || !dailyRankingSection.dailyRankings) {
-          throw "Cannot fetch daily ranking data";
-        }
-
-        const dailyRanking = dailyRankingSection.dailyRankings.find((ranking) =>
-          ranking.ranking && ranking.ranking.__typename === "DailyRanking"
-        );
-
-        if (
-          !dailyRanking || !dailyRanking.ranking ||
-          !dailyRanking.ranking.items || !dailyRanking.ranking.items.edges
-        ) {
-          throw "Cannot fetch ranking data structure";
-        }
-
-        const rankingItems = dailyRanking.ranking.items.edges.map((edge) =>
-          edge.node
-        ).filter((node) =>
-          node.__typename === "DailyRankingValidItem" && node.product
-        );
-
-        function parseComic(item) {
-          const series = item.product.series;
-          if (!series) return null;
-
-          const cover = series.squareThumbnailUriTemplate ||
-            series.horizontalThumbnailUriTemplate;
-
-          return {
-            id: series.databaseId,
-            title: series.title || "",
-            cover: cover
-              ? cover.replace("{height}", "500").replace("{width}", "500")
-              : "",
-            tags: [],
-            description: `Ranking: ${item.rank} · Views: ${
-              item.viewCount || "Unknown"
-            }`,
-          };
-        }
-
-        const comics = rankingItems.map(parseComic).filter((comic) =>
-          comic !== null
-        );
-
-        const result = {};
-        result["Daily Ranking"] = comics;
-        return result;
+        return this.loadExploreFallback();
       },
     },
   ];
@@ -234,6 +186,71 @@ class ShonenJumpPlus extends ComicSource {
     },
   };
 
+  async loadDailyRanking() {
+    const response = await this.graphqlRequest("HomeCacheable", {});
+    const sections = response?.data?.homeSections || [];
+    const dailyRankingSection = sections.find((section) =>
+      section.__typename === "DailyRankingSection"
+    );
+    const dailyRanking = dailyRankingSection?.dailyRankings?.find((ranking) =>
+      ranking.ranking && ranking.ranking.__typename === "DailyRanking"
+    );
+    const edges = dailyRanking?.ranking?.items?.edges || [];
+    return edges.map((edge) => edge.node)
+      .filter((node) => node.__typename === "DailyRankingValidItem" && node.product)
+      .map((item) => {
+        const series = item.product.series;
+        if (!series) return null;
+        const cover = series.squareThumbnailUriTemplate ||
+          series.horizontalThumbnailUriTemplate;
+        return {
+          id: series.databaseId,
+          title: series.title || "",
+          cover: cover
+            ? cover.replace("{height}", "500").replace("{width}", "500")
+            : "",
+          tags: [],
+          description: `Ranking: ${item.rank} · Views: ${
+            item.viewCount || "Unknown"
+          }`,
+        };
+      })
+      .filter((comic) => comic !== null);
+  }
+
+  async loadExploreFallback() {
+    const parts = [
+      ["人気作品", "あ"],
+      ["話題の作品", "第"],
+    ];
+    const result = {};
+    const seen = new Set();
+    for (const [title, keyword] of parts) {
+      try {
+        const { comics } = await this.search.load(keyword, null, 1);
+        const list = comics
+          .filter((comic) => comic.cover && !seen.has(comic.id))
+          .map((comic) => {
+            seen.add(comic.id);
+            return {
+              id: comic.id,
+              title: comic.title,
+              cover: comic.cover,
+              tags: comic.tags || [],
+              description: comic.description || "",
+            };
+          });
+        if (list.length > 0) result[title] = list;
+      } catch (_) {
+        // 单个分区失败不影响其他分区
+      }
+    }
+    if (Object.keys(result).length === 0) {
+      throw "探索内容为空：站点可能限制当前地区访问，请切换日本节点后重试，或直接使用搜索";
+    }
+    return result;
+  }
+
   async ensureAuth() {
     if (!this.bearerToken || Date.now() > this.tokenExpiry) {
       await this.fetchBearerToken();
@@ -258,7 +275,7 @@ class ShonenJumpPlus extends ComicSource {
       JSON.stringify(payload),
     );
 
-    if (response.status !== 200) throw `Invalid status: ${response.status}`;
+    if (response.status !== 200) throw `请求失败（HTTP ${response.status}），站点可能限制当前地区访问`;
     return JSON.parse(response.body);
   }
 

@@ -2,7 +2,7 @@
 class YKMHSource extends ComicSource {
     name = "优酷漫画"
     key = "ykmh"
-    version = "1.0.2"
+    version = "1.0.3"
     minAppVersion = "1.4.0"
     url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/ykmh.js"
 
@@ -10,14 +10,16 @@ class YKMHSource extends ComicSource {
         return "https://www.ykmh.net";
     }
 
-    // www/m.ykmh.net 经 Cloudflare 偶发 520/502（同 URL 200/520 交替，
-    // 2026-12-20 沙盒实测探索/搜索/详情/章节/图床均出现），统一重试 2 次。
-    async getWithRetry(url) {
+    // www/m.ykmh.net 经 Cloudflare 高频 520/502（2026-12-20 沙盒实测
+    // www 首页 6 次 4 次 520、分类页 6 次 5 次 520，同 URL 200/520 交替）。
+    // 原重试 2 次（共 3 请求）失败率仍约两成，用户真机探索页即撞上；
+    // 改为最多 8 请求、间隔 600ms，520 率六成时全失败概率降到约 2%。
+    async getWithRetry(url, options) {
         let res;
         for (let attempt = 0; ; attempt++) {
-            res = await Network.get(url);
-            if (![502, 503, 520, 522, 524].includes(res.status) || attempt >= 2) break;
-            await new Promise((r) => setTimeout(r, 800));
+            res = options ? await Network.get(url, options) : await Network.get(url);
+            if (![502, 503, 520, 522, 524].includes(res.status) || attempt >= 7) break;
+            await new Promise((r) => setTimeout(r, 600));
         }
         return res;
     }
@@ -31,7 +33,28 @@ class YKMHSource extends ComicSource {
                 let res = await this.getWithRetry("https://www.ykmh.net")
 
                 if (res.status !== 200) {
-                    throw `Invalid status code: ${res.status}`
+                    // www 连续网关错误时回退 m 站首页（520 率明显更低），
+                    // 解析 list-comic 卡片，结构与详情页推荐一致。
+                    let mRes = await this.getWithRetry("https://m.ykmh.net")
+                    if (mRes.status !== 200) {
+                        throw `站点网关错误（${res.status}），请稍后重试`
+                    }
+                    let comics = []
+                    let pattern = /<li class="list-comic" data-key="[^"]*"><a class="ImgA" href="([^"]+)"><img src="([^"]+)"[^>]*><\/a><a class="txtA" href="[^"]+">([^<]+)<\/a>/g
+                    let m
+                    while ((m = pattern.exec(mRes.body)) !== null) {
+                        comics.push(new Comic({
+                            id: m[1],
+                            title: m[3].trim(),
+                            cover: m[2],
+                            tags: [],
+                            description: ""
+                        }))
+                    }
+                    if (comics.length === 0) {
+                        throw `站点网关错误（${res.status}），请稍后重试`
+                    }
+                    return [{ title: "热门推荐", comics: comics.slice(0, 24) }]
                 }
 
                 function parseHotCarousel(html) {
@@ -312,9 +335,9 @@ class YKMHSource extends ComicSource {
     categoryComics = {
         load: async (category, param, options, page) => {
             let sort = "";
-            temp = options[1].split("-")[0]
+            let temp = ((options && options[1]) || "0-降序").split("-")[0]
             if(temp==0){sort=""}else{sort="-"}
-            sort = sort + options[0].split("-")[0]
+            sort = sort + ((options && options[0]) || "update-更新时间").split("-")[0]
             let url;
             if (param === "" || param === undefined) {
                 url = `https://www.ykmh.net/list/${sort}/?page=${page}`;
@@ -466,17 +489,11 @@ class YKMHSource extends ComicSource {
                 targetUrl += '/';
             }
 
-            // m.ykmh.net 经 Cloudflare 偶发 520/502（实测同 URL 200/520 交替），重试 2 次
-            let res;
-            for (let attempt = 0; ; attempt++) {
-                res = await Network.get(targetUrl, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36 Edg/139.0.0.0'
-                    }
-                });
-                if (![502, 503, 520, 522, 524].includes(res.status) || attempt >= 2) break;
-                await new Promise((r) => setTimeout(r, 800));
-            }
+            let res = await this.getWithRetry(targetUrl, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36 Edg/139.0.0.0'
+                }
+            });
             if (res.status !== 200) {
                 throw `请求失败，状态码: ${res.status}，URL: ${targetUrl}`;
             }
@@ -812,17 +829,11 @@ class YKMHSource extends ComicSource {
             } else if (chapterUrl.startsWith('https://www.ykmh.net/')) {
                 chapterUrl = chapterUrl.replace('https://www.ykmh.net/', 'https://m.ykmh.net/');
             }
-            // m.ykmh.net 经 Cloudflare 偶发 520/502（实测同 URL 200/520 交替），重试 2 次
-            let res;
-            for (let attempt = 0; ; attempt++) {
-                res = await Network.get(chapterUrl, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1'
-                    }
-                });
-                if (![502, 503, 520, 522, 524].includes(res.status) || attempt >= 2) break;
-                await new Promise((r) => setTimeout(r, 800));
-            }
+            let res = await this.getWithRetry(chapterUrl, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1'
+                }
+            });
             if (res.status !== 200) {
                 throw `请求章节失败，状态码: ${res.status}`;
             }

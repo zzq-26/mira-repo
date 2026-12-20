@@ -57,10 +57,10 @@ function assertSiteAccessible(res, url) {
   const body = String(res.body || "");
   if (
     Number(res.status) === 403 &&
-    /the\s+region\s+has\s+been\s+denied/i.test(body)
+    /the\s+region\s+has\s+been\s+denied|当前区域禁止访问|区域禁止访问/i.test(body)
   ) {
     throw new Error(
-      `爱看漫拒绝了当前地区的访问（403）。请在漫画源设置中填写本机可直接访问的官方域名；Cookie 或 User-Agent 无法解除地区封锁。地址：${url}`
+      `爱看漫按地区拦截了当前出口 IP（403 当前区域禁止访问），不是解析问题。关掉代理或换国内/香港节点再试；也可在漫画源设置中填写本机浏览器能直接打开的官方域名。Cookie 或 User-Agent 无法解除地区封锁。地址：${url}`
     );
   }
   if (Number(res.status) === 403) {
@@ -713,7 +713,7 @@ class Ikm extends ComicSource {
   // 基础配置
   name = "爱看漫";
   key = "ikmmh";
-  version = "1.0.6";
+  version = "1.0.7";
   minAppVersion = "1.0.0";
   url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/ikmmh.js";
   // 常量定义
@@ -806,13 +806,7 @@ class Ikm extends ComicSource {
       type: "singlePageWithMultiPart",
       load: async () => {
         try {
-          let res = await Network.get(`${Ikm.baseUrl}/`, Ikm.webHeaders);
-          if (res.status !== 200)
-            throw new Error(`加载探索页面失败，状态码：${res.status}`);
-
-          if (needPassValidator(res.body)) {
-            res = await Network.get(`${Ikm.baseUrl}/`, Ikm.webHeaders);
-          }
+          let res = await validatorGet(`${Ikm.baseUrl}/`, Ikm.webHeaders);
 
           let document = new HtmlDocument(res.body);
           let parseComic = (e) => {
@@ -926,19 +920,10 @@ class Ikm extends ComicSource {
       try {
         let res;
         if (param) {
-          res = await Network.get(
+          res = await validatorGet(
             `${Ikm.baseUrl}/update/${param}.html`,
             Ikm.webHeaders
           );
-          if (res.status !== 200)
-            throw new Error(`分类请求失败，状态码：${res.status}`);
-
-          if (needPassValidator(res.body)) {
-            res = await Network.get(
-              `${Ikm.baseUrl}/update/${param}.html`,
-              Ikm.webHeaders
-            );
-          }
 
           let document = new HtmlDocument(res.body);
           let comics = document.querySelectorAll("li.comic-item").map((e) => ({
@@ -952,22 +937,11 @@ class Ikm extends ComicSource {
             maxPage: 1
           };
         } else {
-          res = await Network.post(
+          res = await validatorPost(
             `${Ikm.baseUrl}/api/comic/index/lists`,
             Ikm.jsonHead,
-            `area=${options[1]}&tags=${encodeURIComponent(category)}&full=${
-              options[0]
-            }&page=${page}`
+            `area=${options[1]}&tags=${encodeURIComponent(category)}&full=${options[0]}&page=${page}`
           );
-
-          if (needPassValidator(res.body)) {
-            res = await Network.post(
-              `${Ikm.baseUrl}/api/comic/index/lists`,
-              Ikm.jsonHead,
-              `area=${options[1]}&tags=${encodeURIComponent(category)}&full=${options[0]
-              }&page=${page}`
-            );
-          }
 
           let resData = JSON.parse(res.body);
           return {
@@ -1028,17 +1002,10 @@ class Ikm extends ComicSource {
   search = {
     load: async (keyword, options, page) => {
       try {
-        let res = await Network.get(
+        let res = await validatorGet(
           `${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(keyword)}`,
           Ikm.webHeaders
         );
-
-        if (needPassValidator(res.body)) {
-          res = await Network.get(
-            `${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(keyword)}`,
-            Ikm.webHeaders
-          );
-        }
 
         let document = new HtmlDocument(res.body);
         return {
@@ -1105,20 +1072,10 @@ class Ikm extends ComicSource {
       }
     },
     loadComics: async (page, folder) => {
-      let res = await Network.get(
+      let res = await validatorGet(
         `${Ikm.baseUrl}/user/bookcase`,
         Ikm.webHeaders
       );
-      if (res.status !== 200) {
-        throw "加载收藏失败：" + res.status;
-      }
-
-      if (needPassValidator(res.body)) {
-        res = await Network.get(
-          `${Ikm.baseUrl}/user/bookcase`,
-          Ikm.webHeaders
-        );
-      }
 
       let document = new HtmlDocument(res.body);
       return {

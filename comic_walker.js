@@ -1,13 +1,13 @@
 class ComicWalker extends ComicSource {
   name = "カドコミ";
   key = "comic_walker";
-  version = "1.0.2";
+  version = "1.0.3";
   minAppVersion = "1.6.0";
   url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/comic_walker.js";
 
   api_key = "ytBrdQ2ZYdRQguqEusVLxQVUgakNnVht";
 
-  latestVersion = "1.4.13";
+  latestVersion = "1.7.1";
 
   api_base = "https://mobileapp.comic-walker.com";
 
@@ -36,14 +36,26 @@ class ComicWalker extends ComicSource {
     const token = res?.resources?.access_token;
     if (!token) {
       throw new Error(
-        `refreshToken failed: status=${resp.status} code=${res?.code || ""} ${res?.message || ""}`,
+        `カドコミ获取令牌失败（状态码 ${resp.status}，${res?.code || ""} ${res?.message || ""}），请稍后重试或更新源`,
       );
     }
     this.saveData("token", token);
     return token;
   }
 
-  async request(url, headers, method = "GET", data) {
+  async fetchLatestVersion() {
+    try {
+      const resp = await Network.get(
+        "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp",
+      );
+      if (resp.status == 200) {
+        const v = JSON.parse(resp.body)?.results?.[0]?.version;
+        if (v && /^[\d.]+$/.test(v)) this.latestVersion = v;
+      }
+    } catch (_) {}
+  }
+
+  async request(url, headers, method = "GET", data, retried = false) {
     let response;
     if (method === "GET") {
       response = await Network.get(url, headers);
@@ -52,47 +64,39 @@ class ComicWalker extends ComicSource {
     } else {
       throw new Error(`Unsupported method: ${method}`);
     }
-    if (
-      response.status === 204
-    ) {
+    if (response.status === 204) {
       return response;
     }
-    response = JSON.parse(response.body);
-    if (response.code === "unauthorized") {
-      await this.refreshToken();
-      if (method === "GET") {
-        response = await Network.get(url, this.headers);
-      } else if (method === "POST") {
-        response = await Network.post(url, this.headers, data);
-      } else {
-        throw new Error(`Unsupported method: ${method}`);
-      }
-      if (
-        response.status === 204
-      ) {
-        return response;
-      }
-      response = JSON.parse(response.body);
+    let parsed;
+    try {
+      parsed = JSON.parse(response.body);
+    } catch (_) {
+      throw new Error(`カドコミ接口返回异常（状态码 ${response.status}），请检查网络或换节点重试`);
     }
-    return response;
+    // unauthorized：令牌过期；upgrade_required：UA 版本号低于服务端最低要求
+    // （硬编码默认版本会随 App 更新过期）；invalid_request_parameter 且无
+    // resources：多半是没带上 Authorization。统一刷新版本+令牌后重试一次。
+    const needRetry =
+      parsed.code === "unauthorized" ||
+      parsed.code === "upgrade_required" ||
+      (parsed.code && parsed.resources === undefined);
+    if (needRetry && !retried) {
+      if (parsed.code === "upgrade_required") {
+        await this.fetchLatestVersion();
+      }
+      await this.refreshToken();
+      return this.request(url, this.headers, method, data, true);
+    }
+    if (parsed.code && parsed.resources === undefined && parsed.plans === undefined) {
+      throw new Error(
+        `カドコミ接口错误（${parsed.code} ${parsed.message || ""}），请稍后重试或更新源`,
+      );
+    }
+    return parsed;
   }
 
   async init() {
-    const itunes_api = "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";
-
-    const resp = await Network.get(itunes_api);
-
-    if (resp.status == 200) {
-      const response = JSON.parse(resp.body);
-      // iTunes lookup 返回 {resultCount, results:[{version}]}；
-      // 旧代码取 response.version 得到 undefined，UA 变成
-      // "BookWalkerApp/undefined (Android 13)" 被服务端 400 拒绝。
-      const v = response?.results?.[0]?.version;
-      if (v && /^[\d.]+$/.test(v)) {
-        this.latestVersion = v;
-      }
-    }
-
+    await this.fetchLatestVersion();
     try {
       await this.refreshToken();
     } catch (_) {
@@ -113,7 +117,7 @@ class ComicWalker extends ComicSource {
 
         const result = {};
 
-        const newArrivals = res.resources.new_arrival_comics.map((item) =>
+        const newArrivals = (res.resources?.new_arrival_comics || []).map((item) =>
           new Comic({
             id: item.id,
             title: item.title,
@@ -123,7 +127,7 @@ class ComicWalker extends ComicSource {
         );
         result["今日の更新"] = newArrivals;
 
-        const attention = res.resources.attention_comics.map((item) =>
+        const attention = (res.resources?.attention_comics || []).map((item) =>
           new Comic({
             id: item.comic_id,
             title: item.title,
@@ -133,8 +137,8 @@ class ComicWalker extends ComicSource {
         );
         result["注目作品"] = attention;
 
-        for (const pickup of res.resources.pickup_comics) {
-            const comics = pickup.comics.map((item) =>
+        for (const pickup of res.resources?.pickup_comics || []) {
+            const comics = (pickup.comics || []).map((item) =>
                 new Comic({
                     id: item.id,
                     title: item.title,
@@ -145,7 +149,7 @@ class ComicWalker extends ComicSource {
             result[pickup.name] = comics;
         }
 
-        const newSerialization = res.resources.new_serialization_comics.map((item) =>
+        const newSerialization = (res.resources?.new_serialization_comics || []).map((item) =>
             new Comic({
                 id: item.id,
                 title: item.title,
@@ -155,7 +159,9 @@ class ComicWalker extends ComicSource {
         );
         result["新連載"] = newSerialization;
 
-
+        if (!newArrivals.length && !attention.length && !newSerialization.length) {
+          throw new Error("カドコミ探索数据为空，可能是地区限制或接口变更，请换日本节点重试或更新源");
+        }
         return result;
       },
     },
@@ -170,7 +176,7 @@ class ComicWalker extends ComicSource {
         this.headers,
       );
 
-      const comics = res.resources.map((item) =>
+      const comics = (res.resources || []).map((item) =>
         new Comic({
           id: item.id,
           title: item.title,
@@ -182,7 +188,7 @@ class ComicWalker extends ComicSource {
         })
       );
       const pageInfo = {
-        hasNextPage: res.resources.length === 20,
+        hasNextPage: (res.resources || []).length === 20,
         endCursor: null,
       };
 
@@ -200,9 +206,10 @@ class ComicWalker extends ComicSource {
         `${this.api_base}/v2/screens/comics/${id}`,
         this.headers,
       );
-      const detail = res.resources.detail;
+      const detail = res.resources?.detail;
+      if (!detail) throw new Error("カドコミ详情数据为空，请稍后重试");
 
-      const totalCount = res.resources.episode_total_count || 0;
+      const totalCount = res.resources?.episode_total_count || 0;
       let episodes = { resources: [] };
       for (let offset = 0; offset < totalCount; offset += 100) {
         const chunk = await this.request(
@@ -291,7 +298,7 @@ class ComicWalker extends ComicSource {
         `${this.api_base}/v1/screens/comics/${comicId}/episodes/${epId}/viewer`,
         this.headers,
       );
-      const manuscripts = res.resources.manuscripts || [];
+      const manuscripts = res.resources?.manuscripts || [];
       return {
         images: manuscripts.map((m) =>
           `${m.drm_image_url}&drm_hash=${m.drm_hash}`

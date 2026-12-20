@@ -4,7 +4,7 @@ class ManHuaGui extends ComicSource {
 
   key = "ManHuaGui";
 
-  version = "1.2.1";
+  version = "1.2.2";
 
   minAppVersion = "1.4.0";
 
@@ -26,7 +26,7 @@ class ManHuaGui extends ComicSource {
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
       };
       let body = `txtUserName=${encodeURIComponent(username)}&txtPassword=${encodeURIComponent(password)}`;
-      let res = await Network.post(`${this.baseUrl}/tools/submit_ajax.ashx?action=user_login`, headers, body);
+      let res = await this.requestWithFallback(`${this.baseUrl}/tools/submit_ajax.ashx?action=user_login`, headers, body);
       if (res.status !== 200) {
         throw "Invalid status code: " + res.status;
       }
@@ -76,9 +76,50 @@ class ManHuaGui extends ComicSource {
     return true;
   }
 
+  // 主站封大陆 IP、部分出口 TLS 握手被终止，副站 mhgui.com 同路径结构可作回退
+  mirrorOrigins = [
+    "https://www.manhuagui.com",
+    "https://www.mhgui.com",
+    "http://www.mhgui.com",
+    "http://www.manhuagui.com",
+  ];
+
+  async requestWithFallback(url, headers, body) {
+    let origins = this._activeOrigin
+      ? [this._activeOrigin, ...this.mirrorOrigins.filter((o) => o !== this._activeOrigin)]
+      : this.mirrorOrigins;
+    let lastErr = null;
+    for (let origin of origins) {
+      let target = url.replace(/^https?:\/\/[^/]+/, origin);
+      let hdrs = {};
+      for (let k in headers) {
+        let v = headers[k];
+        if (typeof v === "string") {
+          v = v.replace(/https?:\/\/(www\.)?(manhuagui|mhgui)\.com/g, origin);
+        }
+        if (v != null) hdrs[k] = v;
+      }
+      try {
+        let res = body != null
+          ? await Network.post(target, hdrs, body)
+          : await Network.get(target, hdrs);
+        if (res.status === 200) {
+          this._activeOrigin = origin;
+          return res;
+        }
+        lastErr = "状态码 " + res.status;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw `漫画柜连接失败（${lastErr}）：主站对部分地区/出口 IP 封锁，已尝试副站 mhgui.com 仍不通，请换代理节点或关代理用流量重试`;
+  }
+
   async getHtml(url) {
     let mhg_cookie = this.loadData("mhg_cookie");
     let headers = {
+      "user-agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
       accept:
       "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
       "accept-language": "zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
@@ -96,12 +137,9 @@ class ManHuaGui extends ComicSource {
       "upgrade-insecure-requests": "1",
       Referer: "https://www.manhuagui.com/",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      cookie: mhg_cookie
+      cookie: mhg_cookie || undefined
     };
-    let res = await Network.get(url, headers);
-    if (res.status !== 200) {
-      throw "Invalid status code: " + res.status;
-    }
+    let res = await this.requestWithFallback(url, headers);
     let document = new HtmlDocument(res.body);
     return document;
   }
@@ -1149,7 +1187,7 @@ class ManHuaGui extends ComicSource {
         "Referrer-Policy": "strict-origin-when-cross-origin",
       };
 
-      let res = await Network.get(url, headers);
+      let res = await this.requestWithFallback(url, headers);
 
       if (res.status !== 200) {
         throw `获取评论失败，状态码: ${res.status}`;
@@ -1275,7 +1313,7 @@ class ManHuaGui extends ComicSource {
           bodyParams += `to_comment_id=0`;
       }
 
-      let res = await Network.post(url, headers, bodyParams);
+      let res = await this.requestWithFallback(url, headers, bodyParams);
 
       if (res.status === 401) {
           error(`Login expired`);
@@ -1456,7 +1494,7 @@ class ManHuaGui extends ComicSource {
             cookie: mhg_cookie,
         };
         let body = `book_id=${encodeURIComponent(comicId)}`;
-        let res = await Network.post(url, headers, body);
+        let res = await this.requestWithFallback(url, headers, body);
         if (res.status !== 200) {
             throw `添加收藏失败，状态码: ${res.status}`;
         }
