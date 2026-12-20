@@ -7,7 +7,7 @@ class Picacg extends ComicSource {
 
     minAppVersion = "1.0.0"
 
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/optional/picacg.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/optional/picacg.js"
 
     static defaultApiUrl = "https://picaapi.picacomic.com"
 

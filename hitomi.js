@@ -1081,7 +1081,7 @@ class Hitomi extends ComicSource {
   minAppVersion = "1.4.6";
 
   // update url
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/hitomi.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/hitomi.js";
 
   galleryCache = [];
   categoryResultCache = undefined;

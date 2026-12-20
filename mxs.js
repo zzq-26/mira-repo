@@ -4,7 +4,7 @@ class MXS extends ComicSource {
     key = "mxs";
     version = "1.0.1";
     minAppVersion = "1.5.0";
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/mxs.js";
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/mxs.js";
 
     // 漫画源设置项
     settings = {

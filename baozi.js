@@ -10,7 +10,7 @@ class Baozi extends ComicSource {
   minAppVersion = "1.0.0";
 
   // 更新链接
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/baozi.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/baozi.js";
 
   settings = {
     language: {

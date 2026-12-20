@@ -8,7 +8,7 @@ class ManHuaRen extends ComicSource {
 
     minAppVersion = "1.6.0"
 
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/manhuaren.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/manhuaren.js"
 
 
     init() {

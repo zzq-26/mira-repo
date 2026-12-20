@@ -1,9 +1,9 @@
 class ComicWalker extends ComicSource {
   name = "カドコミ";
   key = "comic_walker";
-  version = "1.0.1";
+  version = "1.0.2";
   minAppVersion = "1.6.0";
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/comic_walker.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/comic_walker.js";
 
   api_key = "ytBrdQ2ZYdRQguqEusVLxQVUgakNnVht";
 
@@ -26,14 +26,21 @@ class ComicWalker extends ComicSource {
   }
 
   async refreshToken() {
-    const res = await this.request(
+    // 直接发请求，不走 this.request：request 在 unauthorized 时会回调
+    // refreshToken，若此处再走 request 会无限递归刷 token（重试风暴）。
+    const resp = await Network.post(
       `${this.api_base}/v1/users`,
       this.headers,
-      "POST",
     );
-
-    this.saveData("token", res.resources.access_token);
-    return res.resources.access_token;
+    const res = JSON.parse(resp.body);
+    const token = res?.resources?.access_token;
+    if (!token) {
+      throw new Error(
+        `refreshToken failed: status=${resp.status} code=${res?.code || ""} ${res?.message || ""}`,
+      );
+    }
+    this.saveData("token", token);
+    return token;
   }
 
   async request(url, headers, method = "GET", data) {
@@ -51,11 +58,7 @@ class ComicWalker extends ComicSource {
       return response;
     }
     response = JSON.parse(response.body);
-    if (
-      response.code === "invalid_request_parameter" ||
-      response.code === "free_daily_reward_quota_exceeded" ||
-      response.code === "unauthorized"
-    ) {
+    if (response.code === "unauthorized") {
       await this.refreshToken();
       if (method === "GET") {
         response = await Network.get(url, this.headers);
@@ -81,7 +84,13 @@ class ComicWalker extends ComicSource {
 
     if (resp.status == 200) {
       const response = JSON.parse(resp.body);
-      this.latestVersion = response.version;
+      // iTunes lookup 返回 {resultCount, results:[{version}]}；
+      // 旧代码取 response.version 得到 undefined，UA 变成
+      // "BookWalkerApp/undefined (Android 13)" 被服务端 400 拒绝。
+      const v = response?.results?.[0]?.version;
+      if (v && /^[\d.]+$/.test(v)) {
+        this.latestVersion = v;
+      }
     }
 
     try {
@@ -311,6 +320,13 @@ class ComicWalker extends ComicSource {
         return "";
       }).replace(/[?&]$/, "");
 
+      if (!drm_hash) {
+        // 无 DRM 的直链图：不解密，也不带 API 头
+        return {
+          url: cleanUrl,
+          headers: { "User-Agent": this.headers["User-Agent"] },
+        };
+      }
       if (drm_hash.length < 2) {
         throw new Error(
           "drm_hash must be at least 2 characters long",
@@ -345,7 +361,11 @@ class ComicWalker extends ComicSource {
       `;
       return {
         url: cleanUrl,
-        headers: this.headers,
+        // 图片在 cdn.comic-walker.com（CloudFront 签名 URL），不能带
+        // API 的 this.headers：其中 Host: mobileapp.comic-walker.com
+        // 与 CDN 域名不符会让签名校验 403，Authorization/api-key
+        // 也不应发给 CDN。只保留 UA。
+        headers: { "User-Agent": this.headers["User-Agent"] },
         onResponse: async (buffer)  => {
           return await compute(onResponseScript, buffer);
         }

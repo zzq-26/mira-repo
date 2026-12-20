@@ -4,7 +4,7 @@ class Comick extends ComicSource {
     version = "1.2.1"
     minAppVersion = "1.4.0"
     // update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/comick.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/comick.js"
 
     settings = {
         domains: {

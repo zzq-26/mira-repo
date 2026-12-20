@@ -121,7 +121,7 @@ class Goda extends ComicSource {
   minAppVersion = "1.4.0"
 
   // 更新地址
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/goda.js"
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/goda.js"
 
   settings = {
     domains: {

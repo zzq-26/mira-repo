@@ -2,12 +2,24 @@
 class YKMHSource extends ComicSource {
     name = "优酷漫画"
     key = "ykmh"
-    version = "1.0.1"
+    version = "1.0.2"
     minAppVersion = "1.4.0"
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/ykmh.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/ykmh.js"
 
     get baseUrl() {
         return "https://www.ykmh.net";
+    }
+
+    // www/m.ykmh.net 经 Cloudflare 偶发 520/502（同 URL 200/520 交替，
+    // 2026-12-20 沙盒实测探索/搜索/详情/章节/图床均出现），统一重试 2 次。
+    async getWithRetry(url) {
+        let res;
+        for (let attempt = 0; ; attempt++) {
+            res = await Network.get(url);
+            if (![502, 503, 520, 522, 524].includes(res.status) || attempt >= 2) break;
+            await new Promise((r) => setTimeout(r, 800));
+        }
+        return res;
     }
 
     explore = [
@@ -16,7 +28,7 @@ class YKMHSource extends ComicSource {
             type: "multiPartPage",
 
             load: async (page) => {
-                let res = await Network.get("https://www.ykmh.net")
+                let res = await this.getWithRetry("https://www.ykmh.net")
 
                 if (res.status !== 200) {
                     throw `Invalid status code: ${res.status}`
@@ -310,7 +322,7 @@ class YKMHSource extends ComicSource {
                 url = `https://www.ykmh.net/list/${param}/${sort}/${page}/`;
             }
 
-            let res = await Network.get(url);
+            let res = await this.getWithRetry(url);
 
             if (res.status !== 200) {
                 throw `Invalid status code: ${res.status}`;
@@ -382,7 +394,7 @@ class YKMHSource extends ComicSource {
                 url = `https://www.ykmh.net/search/?keywords=${encodedKeyword}`;
             }
             
-            let res = await Network.get(url);
+            let res = await this.getWithRetry(url);
             if (res.status !== 200) {
                 throw `Request Error: ${res.status}`;
             }
@@ -879,6 +891,27 @@ class YKMHSource extends ComicSource {
             } catch (error) {
                 throw `解析章节图片失败: ${error.message || error}`;
             }
+        },
+        // 图床 js.haotuyk.top 同样偶发 520，且正文图是 http://（301 到
+        // https 后仍可能 520）：直连 https，失败时换 URL 参数重试
+        // （宿主 onLoadFailed 最多重试 3 次，相同配置会停止，故加参数）。
+        onImageLoad: (url) => {
+            const u = url.replace(/^http:\/\//, "https://");
+            return {
+                url: u,
+                onLoadFailed: () => ({
+                    url: u + (u.includes("?") ? "&" : "?") + "_r=" + Date.now(),
+                }),
+            };
+        },
+        onThumbnailLoad: (url) => {
+            const u = url.replace(/^http:\/\//, "https://");
+            return {
+                url: u,
+                onLoadFailed: () => ({
+                    url: u + (u.includes("?") ? "&" : "?") + "_r=" + Date.now(),
+                }),
+            };
         },
         onClickTag: (namespace, tag) => {
             if (namespace === "标签") {

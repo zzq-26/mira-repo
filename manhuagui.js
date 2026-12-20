@@ -8,7 +8,7 @@ class ManHuaGui extends ComicSource {
 
   minAppVersion = "1.4.0";
 
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/manhuagui.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/manhuagui.js";
 
   baseUrl = "https://www.manhuagui.com";
 

@@ -13,7 +13,7 @@ class MH18 extends ComicSource {
   minAppVersion = "1.4.0"
 
   // update url
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/mh18.js"
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/mh18.js"
 
   settings = {
     domains: {

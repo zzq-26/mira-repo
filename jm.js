@@ -16,7 +16,7 @@ class JM extends ComicSource {
     static jmPkgName = "com.example.app"
 
     // update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/jm.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/jm.js"
 
     dailyCheckInInProgress = false
 

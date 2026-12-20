@@ -4,7 +4,7 @@
     "fileName": "copy_manga.js",
     "key": "copy_manga",
     "version": "1.4.4",
-    "sha256": "790af18850dc3e10cca763c7b9785d193d2d96408e06795f9207e7ca0ce580b0",
+    "sha256": "1e2333f36f92095a17ca8e7961e02bb7fbc93b155bde991bd7779d18eee0e40f",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
@@ -12,7 +12,7 @@
     "fileName": "copy_manga_multi_accounts.js",
     "key": "copy_manga_multi_accounts",
     "version": "1.4.2",
-    "sha256": "6d0416ae67637358ad9594efc8562135894ff92059fd51f5738592a9f252a6fd",
+    "sha256": "527c78ff19562862697c7695429676ad7e7f4a976a4ecf08c192df0d0d912ed7",
     "description": "[实测全链路正常]"
   },
   {
@@ -20,7 +20,7 @@
     "fileName": "komiic.js",
     "key": "Komiic",
     "version": "1.0.3",
-    "sha256": "611a08708d352362c0a50809cb59317aeeab1dfebe48615470c569b3fd953166",
+    "sha256": "619197b1a9adcdf7329c8a5f9c39e21e043178b4c2a209f690d77b0e3cfac8e5",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
@@ -28,7 +28,7 @@
     "fileName": "baozi.js",
     "key": "baozi",
     "version": "1.1.7",
-    "sha256": "e6bc52527fb82943135ca240054ba433e01e59a5b57ed2372c399abdde32f4df",
+    "sha256": "b9f7977ec683a194487bb8900805c7cd360d22b0f009861d8fbe596e9485e05a",
     "description": "[Cloudflare 人机验证，设备上可能正常]"
   },
   {
@@ -36,7 +36,7 @@
     "fileName": "nhentai.js",
     "key": "nhentai",
     "version": "1.1.0",
-    "sha256": "3f0c802572cd7c7b834433cfa8f091e18ee4f12cc07648b28ee913860592cda5",
+    "sha256": "256461ce9ce2cea638a5e02d7ea1003b0e8661c876f2c0d07703850673e263e7",
     "description": "[实测全链路正常]"
   },
   {
@@ -44,7 +44,7 @@
     "fileName": "ehentai.js",
     "key": "ehentai",
     "version": "1.2.2",
-    "sha256": "969aabcb43a6e48ab91388b9223b03473a5a1c9095b57b8b1d267bd14252dfa1",
+    "sha256": "db144b97e978352e8f982efd35d2ae5235d8b3f249ca9f852865ea58ab207cd0",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
@@ -53,7 +53,7 @@
     "key": "jm",
     "version": "1.4.0",
     "description": "禁漫天堂漫畫源, 不能使用時請嘗試切換分流 [实测全链路正常]",
-    "sha256": "0ad23690406a3a626b41cc83f40802c3897dc9230d327c2ce69d959f4d998f43"
+    "sha256": "bd81055d38cdb58519367a5719ede33b565a0255b5b1c2b7f552325d95335dc5"
   },
   {
     "name": "MangaDex",
@@ -61,30 +61,30 @@
     "key": "manga_dex",
     "version": "1.2.0",
     "description": "Forum login and comments are supported. [Cloudflare 人机验证，设备上可能正常]",
-    "sha256": "757ccaefe17f00e52b567702ff33220198f965da0e866a9e678b42053a2e9628"
+    "sha256": "999b753c659a5de65d0d494a07aa271ae03402e20548673f5749dee67160a002"
   },
   {
     "name": "爱看漫",
     "fileName": "ikmmh.js",
     "key": "ikmmh",
     "version": "1.0.6",
-    "sha256": "e2df1793acc839346903583e857f3b20965f2fd33191ac11422fb7ac88ff549f",
+    "sha256": "344f85e4d76611f5297d8ee05ce9279f336d348b2c207b4897f0e604ba7d4b3b",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
     "name": "少年ジャンプ＋",
     "fileName": "shonen_jump_plus.js",
     "key": "shonen_jump_plus",
-    "version": "1.1.1",
-    "sha256": "5ef173db48b533a028021743382bc6d6c8f033310ecb3afb66046ef5e53c2e71",
-    "description": "[测试机网络被封，设备/代理下大概率可用]"
+    "version": "1.1.2",
+    "sha256": "c01baf650f1772bc8acbd7a1abdf7291d417b7253b1c41dbd5af4278e2a01149",
+    "description": "[搜索/详情/正文实测正常 2026-12-20；探索排行榜沙盒地区为空，1.1.2 修复 GraphQL 字段过期]"
   },
   {
     "name": "hitomi.la",
     "fileName": "hitomi.js",
     "key": "hitomi",
     "version": "1.1.8",
-    "sha256": "38e1070e854c51fb2187eea5403cd4ec140547eadd454fa80ca8f64743b30529",
+    "sha256": "49c5b585720800792ec074082aaa88d12f5d1107fd76e2db428190e60c114cf5",
     "description": "[正文实测正常；封面已改 webp 小图（1.1.8），待真机确认出图 2026-12-20]"
   },
   {
@@ -92,23 +92,23 @@
     "fileName": "comick.js",
     "key": "comick",
     "version": "1.2.1",
-    "sha256": "411e95dd21b0ff16c31acf8ae278d44cac29e7010316b40c16171e2fb85fb819",
+    "sha256": "70cef8c68658fc28b4b927af4a83509595f58874d4da59b94a48e0c14a84cb1d",
     "description": "[实测全链路正常]"
   },
   {
     "name": "优酷漫画",
     "fileName": "ykmh.js",
     "key": "ykmh",
-    "version": "1.0.1",
-    "sha256": "b030a15ea7aec94518c9017e2f031efc679029f732c6a7626b291a093b151a3f",
-    "description": "[实测全链路正常；站点偶发520已加重试 2026-12-20]"
+    "version": "1.0.2",
+    "sha256": "eeec0e07e05a9a3141a3adf28eb09ace68f0fca49fb121022a6f829ed2e3cf12",
+    "description": "[实测全链路正常；站点偶发520已加重试（1.0.2 扩展到探索/搜索/图床）2026-12-20]"
   },
   {
     "name": "再漫画",
     "fileName": "zaimanhua.js",
     "key": "zaimanhua",
     "version": "1.0.2",
-    "sha256": "eb57ff25990361dff0736c3eab40b38c9f9846cf781728b42d05f3862e0f0ce4",
+    "sha256": "b17beb03fd41cd61a975214113a7a33caef4aaeb5d29464714f7134d1da9aaad",
     "description": "[实测全链路正常]"
   },
   {
@@ -116,31 +116,31 @@
     "fileName": "manhuagui.js",
     "key": "ManHuaGui",
     "version": "1.2.1",
-    "sha256": "b73945d59cbbfeae89fe6090646b762883a8cdbcc1353072e986b639fa73ba20",
+    "sha256": "9c473fb2824aa23e517a150709d885dd8ef1d6cb78bc26b4a3b65bedafa6c8e7",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
     "name": "漫蛙吧",
     "fileName": "manwaba.js",
     "key": "manwaba",
-    "version": "1.0.3",
-    "sha256": "e27e1949aaea045c55fc860e0f80f7b765fe8058bb210880b7af6004971642bd",
-    "description": "[列表/详情/章节正常；图片疑似加密无法解码，待修复/设备确认 2026-12-20]"
+    "version": "1.0.4",
+    "sha256": "3b3c278fcda2be3808519460d87af185749cf60633783241bdf669fbe90ebaba",
+    "description": "漫蛙吧（图片 AES 解密已修复 2026-12-20）"
   },
   {
     "name": "カドコミ",
     "fileName": "comic_walker.js",
     "key": "comic_walker",
-    "version": "1.0.1",
-    "sha256": "a168ff26fd32a3b7d2cb2bbc1489fd8645fc8d0b48157d7cc613fc5067a14986",
-    "description": "[测试机网络被封，设备/代理下大概率可用]"
+    "version": "1.0.2",
+    "sha256": "170b6a86384b3f66e23bbafdff6c1d040ec93afe07c61b73d181b0b777f71bb8",
+    "description": "[实测全链路正常 2026-12-20；1.0.2 修复 UA 版本解析/刷 token 风暴/图片 403]"
   },
   {
     "name": "CCC追漫台",
     "fileName": "ccc.js",
     "key": "ccc",
     "version": "1.0.1",
-    "sha256": "911ddf195cd3b82af0810ee4fa212d68552ee2f514ad127b1f5177d082eb6a28",
+    "sha256": "cff424befb73b0df2bc445ccba71c14685a870db44769a0b6992f3ba7ca3f91f",
     "description": "[测试机网络被封，设备/代理下大概率可用]"
   },
   {
@@ -148,7 +148,7 @@
     "fileName": "manhuaren.js",
     "key": "manhuaren",
     "version": "1.0.0",
-    "sha256": "935cc1a927ab67b87151cf4e74b886ce95393706ff73a082d02c2a0ee03b4a5c",
+    "sha256": "21ee667670b5df5a55600a4e5109225294d1a78b23f3914c28ce9ced71691ec5",
     "description": "[实测全链路正常 2026-12-20]"
   },
   {
@@ -156,7 +156,7 @@
     "fileName": "hot_manga.js",
     "key": "hot_manga",
     "version": "1.0.0",
-    "sha256": "e0e8fe4530188faf402a4df16e77812ff38fffc6735f3159539dc16a18caccba",
+    "sha256": "d4fcd00eeaad658278bbfa4e1402339fba1b0a5f3683a64a665c310f77fe73c5",
     "description": "[实测全链路正常]"
   },
   {
@@ -165,14 +165,46 @@
     "key": "happy",
     "version": "1.0.0",
     "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络 [测试机网络被封，设备/代理下大概率可用]",
-    "sha256": "3cd83b86cde027319cc02eee04ce0e1721b5f3150334901ada1c0fb176234fbe"
+    "sha256": "91f5748a489450197a26f2624314bae08379c650118a5bd555ba10a6bec62934"
   },
   {
     "name": "GoDa漫画",
     "fileName": "goda.js",
     "key": "goda",
     "version": "1.2.1",
-    "sha256": "5177208278344ff7ddeaed8cac4fff875ef4ea66f4695fb9f31e7cc1725252a7",
+    "sha256": "dc656e76c6430f099302731da0470f1ef0922558afd03f17acb34a650fc6479b",
     "description": "[探索/详情/章节/图片列表正常；图片CDN沙盒403，用户设备实测可用]"
+  },
+  {
+    "name": "18漫画",
+    "fileName": "mh18.js",
+    "key": "mh18",
+    "version": "1.0.0",
+    "sha256": "5c4dfb728cdc2c81c7331a78c52cf3b8d9e163b674ca9d940052c60c2566b028",
+    "description": "[测试机网络被封，设备/代理下大概率可用]"
+  },
+  {
+    "name": "漫小肆",
+    "fileName": "mxs.js",
+    "key": "mxs",
+    "version": "1.0.1",
+    "sha256": "3a6839e63a146e2af52958f0da5401ee9725fc2517d49e9cf757a4f61728d119",
+    "description": "[测试机网络被封，设备/代理下大概率可用]"
+  },
+  {
+    "name": "H-Comic",
+    "fileName": "hcomic.js",
+    "key": "hcomic",
+    "version": "1.0.0",
+    "sha256": "a26b335afda3b73499d4e56e7743ec41de887b03669041614b562fb68b579070",
+    "description": "[实测全链路正常]"
+  },
+  {
+    "name": "jcomic.net",
+    "fileName": "jcomic.js",
+    "key": "jcomic",
+    "version": "1.0.0",
+    "sha256": "dfe91c553ee9732c826f787d4ea3657bb780e96caaec5e6c16ccd8871091adc5",
+    "description": "[测试机网络被封，设备/代理下大概率可用]"
   }
 ]

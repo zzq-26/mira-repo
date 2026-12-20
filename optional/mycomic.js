@@ -181,7 +181,7 @@ class MyComic extends ComicSource {
 
     minAppVersion = "1.4.6";
 
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/optional/mycomic.js";
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/optional/mycomic.js";
 
     init() {
         // Check if cf_clearance cookie exists; if not, the user may need to "login"

@@ -8,7 +8,7 @@ class CopyManga extends ComicSource {
 
     minAppVersion = "1.6.0"
 
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/copy_manga.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/copy_manga.js"
 
     async getReqID() {
         if (this.copyRegion === "0") {

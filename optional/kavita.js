@@ -8,7 +8,7 @@ class Kavita extends ComicSource {
 
     minAppVersion = "1.4.0"
 
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/optional/kavita.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/optional/kavita.js"
 
     settings = {
         base_url: {

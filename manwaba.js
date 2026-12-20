@@ -8,12 +8,12 @@ class ManWaBa extends ComicSource {
   // unique id of the source
   key = "manwaba";
 
-  version = "1.0.3";
+  version = "1.0.4";
 
   minAppVersion = "1.4.0";
 
   // update url
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/manwaba.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/manwaba.js";
 
   //修改域名不能用问题
   api = "https://mwuu.cc/api";
@@ -408,5 +408,37 @@ class ManWaBa extends ComicSource {
         images,
       };
     },
+    // 站点图片为 AES-256-CBC 加密字节（前端 base.js getSecureImageUrl）：
+    // 文件头 16 字节为 IV，其后为密文，密钥为固定字符串前 32 字节，
+    // PKCS7 填充。明文可能是 jpeg/png/gif/webp；已是明文图片时原样返回。
+    onImageLoad: async (url) => {
+      return { url, onResponse: decryptManwabaImage };
+    },
+    onThumbnailLoad: async (url) => {
+      return { url, onResponse: decryptManwabaImage };
+    },
   };
+}
+
+function decryptManwabaImage(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const isImage =
+    (bytes[0] === 0xff && bytes[1] === 0xd8) ||
+    (bytes[0] === 0x89 && bytes[1] === 0x50) ||
+    (bytes[0] === 0x47 && bytes[1] === 0x49) ||
+    (bytes[0] === 0x52 && bytes[1] === 0x49);
+  if (isImage || bytes.length <= 32) {
+    return buffer;
+  }
+  const key = Convert.encodeUtf8("0B6666A0-BB59-1381-B746-a0E4C9AC").slice(0, 32);
+  const iv = bytes.slice(0, 16);
+  const ciphertext = bytes.slice(16);
+  const decrypted = new Uint8Array(
+    Convert.decryptAesCbc(ciphertext, key, iv)
+  );
+  const padLen = decrypted[decrypted.length - 1];
+  if (padLen > 0 && padLen <= 16 && padLen <= decrypted.length) {
+    return decrypted.slice(0, decrypted.length - padLen);
+  }
+  return decrypted;
 }

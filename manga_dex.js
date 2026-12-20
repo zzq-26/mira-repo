@@ -13,7 +13,7 @@ class MangaDex extends ComicSource {
     minAppVersion = "1.6.0"
 
     // update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/manga_dex.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/manga_dex.js"
 
     comicsPerPage = 20
 

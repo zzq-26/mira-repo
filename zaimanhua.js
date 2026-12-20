@@ -4,7 +4,7 @@ class Zaimanhua extends ComicSource {
   key = "zaimanhua";
   version = "1.0.2";
   minAppVersion = "1.0.0";
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/zaimanhua.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/zaimanhua.js";
 
   // 初始化请求头
   init() {

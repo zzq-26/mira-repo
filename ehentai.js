@@ -12,7 +12,7 @@ class Ehentai extends ComicSource {
     minAppVersion = "1.5.3"
 
     // update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/ehentai.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/ehentai.js"
 
     /**
      * cached api key

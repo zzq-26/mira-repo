@@ -1,9 +1,9 @@
 class ShonenJumpPlus extends ComicSource {
   name = "少年ジャンプ＋";
   key = "shonen_jump_plus";
-  version = "1.1.1";
+  version = "1.1.2";
   minAppVersion = "1.2.1";
-  url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/shonen_jump_plus.js";
+  url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/shonen_jump_plus.js";
 
   deviceId = this.generateDeviceId();
   bearerToken = null;
@@ -143,7 +143,7 @@ class ShonenJumpPlus extends ComicSource {
         }
         if (node.__typename === "MagazineLabel") {
           return new Comic({
-            id: node.databaseId,
+            id: node.magDatabaseId,
             title: node.title || "",
             cover: this.replaceCoverUrl(cover),
           });
@@ -389,7 +389,7 @@ const GraphQLQueries = {
                 node {
                     __typename
                     ... on Series { id databaseId title thumbnailUriTemplate author { name } description }
-                    ... on MagazineLabel { id databaseId title thumbnailUriTemplate latestIssue { thumbnailUriTemplate } }
+                    ... on MagazineLabel { id magDatabaseId: databaseId title latestIssue { thumbnailUriTemplate } }
                 }
             }
         }
@@ -408,7 +408,7 @@ const GraphQLQueries = {
     `query SeriesDetailEpisodeList($id: String!, $episodeOffset: Int, $episodeFirst: Int, $episodeSort: ReadableProductSorting) {
         series(databaseId: $id) {
             episodes: readableProducts(types: [EPISODE], first: $episodeFirst, offset: $episodeOffset, sort: $episodeSort) {
-                edges { node { databaseId title publishedAt } }
+                edges { node { databaseId title } }
             }
         }
     }`,

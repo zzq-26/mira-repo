@@ -12,7 +12,7 @@ class Wnacg extends ComicSource {
     minAppVersion = "1.0.0"
 
     // update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/optional/wnacg.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/optional/wnacg.js"
 
     static domains = [];
 

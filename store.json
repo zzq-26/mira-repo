@@ -89,7 +89,7 @@
       "ruleSearchAuthor": "class.subtitle@text",
       "ruleSearchCoverUrl": "tag.img@src",
       "ruleSearchNoteUrl": "tag.a.0@href",
-      "ruleBookName": "class.cartoon@class.title@text@js:result.split('分享给好友：')[0]",
+      "ruleBookName": "class.cartoon@class.title@text#^([\\s\\S]*?)\\s*分享给好友：[\\s\\S]*$#$1",
       "ruleBookAuthor": "class.describe_title@tag.a.0@text",
       "ruleCoverUrl": "class.cartoon@tag.img@src",
       "ruleBookKind": "class.describe_title@class.type@text#类型：",

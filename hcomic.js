@@ -10,7 +10,7 @@ class HComic extends ComicSource {
     minAppVersion = "1.6.0"
 
     // Update url
-    url = "https://gitee.com/give_me_some_strength/mira-repo/raw/master/hcomic.js"
+    url = "https://cdn.jsdelivr.net/gh/zzq-26/mira-repo@master/hcomic.js"
 
     baseUrl = "https://h-comic.com"
 
