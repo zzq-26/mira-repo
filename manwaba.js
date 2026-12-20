@@ -8,7 +8,7 @@ class ManWaBa extends ComicSource {
   // unique id of the source
   key = "manwaba";
 
-  version = "1.0.4";
+  version = "1.0.5";
 
   minAppVersion = "1.4.0";
 
@@ -430,15 +430,18 @@ function decryptManwabaImage(buffer) {
   if (isImage || bytes.length <= 32) {
     return buffer;
   }
+  // 宿主桥只认 ArrayBuffer：Uint8Array 切片经编组会变成数字键
+  // Map，Convert 直接抛错、解密全灭（1.0.4 真机实锤）。入参和
+  // 返回值一律用 .buffer（slice 副本 offset 为 0，安全）。
   const key = Convert.encodeUtf8("0B6666A0-BB59-1381-B746-a0E4C9AC").slice(0, 32);
-  const iv = bytes.slice(0, 16);
-  const ciphertext = bytes.slice(16);
+  const iv = bytes.slice(0, 16).buffer;
+  const ciphertext = bytes.slice(16).buffer;
   const decrypted = new Uint8Array(
     Convert.decryptAesCbc(ciphertext, key, iv)
   );
   const padLen = decrypted[decrypted.length - 1];
   if (padLen > 0 && padLen <= 16 && padLen <= decrypted.length) {
-    return decrypted.slice(0, decrypted.length - padLen);
+    return decrypted.slice(0, decrypted.length - padLen).buffer;
   }
-  return decrypted;
+  return decrypted.buffer;
 }

@@ -123,8 +123,8 @@
     "name": "漫蛙吧",
     "fileName": "manwaba.js",
     "key": "manwaba",
-    "version": "1.0.4",
-    "sha256": "3b3c278fcda2be3808519460d87af185749cf60633783241bdf669fbe90ebaba",
+    "version": "1.0.5",
+    "sha256": "ef88424e7ace5ac05a657769b62ca3d4f714ac84364c868416fe463ded3f2281",
     "description": "漫蛙吧（图片 AES 解密已修复 2026-12-20）"
   },
   {
