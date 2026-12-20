@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Picacg",
+    "fileName": "picacg.js",
+    "key": "picacg",
+    "version": "1.0.6",
+    "sha256": "f6e35403ccd41c8669b26d71aa85f22260773e2e24f28760b72aaf9bf2eacf73",
+    "description": "[需登录/自备服务器，见 README]"
+  },
+  {
+    "name": "紳士漫畫",
+    "fileName": "wnacg.js",
+    "key": "wnacg",
+    "version": "1.0.6",
+    "description": "紳士漫畫漫畫源, 不能使用時請嘗試更換URL [需登录/自备服务器，见 README]",
+    "sha256": "78280b5c3bcba21014541d701fb57821cdbde76e7d2fbbb60f2a6dc240ed7499"
+  },
+  {
+    "name": "Lanraragi",
+    "fileName": "lanraragi.js",
+    "key": "lanraragi",
+    "version": "1.2.0",
+    "sha256": "01c2e07f0933f62005b9ac273c5adec1e82cca78009b67533e3d992ab370d251",
+    "description": "[需登录/自备服务器，见 README]"
+  },
+  {
+    "name": "Komga",
+    "fileName": "komga.js",
+    "key": "komga",
+    "version": "1.0.0",
+    "sha256": "d4bff03facb8f4be8ab8da89049b2943d1ac09285ac508ec221bfc18f8bb958b",
+    "description": "[需登录/自备服务器，见 README]"
+  },
+  {
+    "name": "Kavita",
+    "fileName": "kavita.js",
+    "key": "kavita",
+    "version": "1.0.0",
+    "sha256": "4ec54adc6d97510147532319e48047aaeb41d3a3c0705f75e2ba9acb900928f3",
+    "description": "[需登录/自备服务器，见 README]"
+  },
+  {
+    "name": "MYCOMIC",
+    "fileName": "mycomic.js",
+    "key": "mycomic",
+    "version": "1.1.0",
+    "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录 [需登录/自备服务器，见 README]",
+    "sha256": "d52fd46db5c613b4ddbb2c59649e07c1c2991b3b89e7cf77c289403be11b43c1"
+  },
+  {
+    "name": "18漫画",
+    "fileName": "mh18.js",
+    "key": "mh18",
+    "version": "1.0.0",
+    "sha256": "e82220e8af75a2244526d8be7d76135e5ffe57fe575b75693e3689641600338d",
+    "description": "[测试机网络被封，设备/代理下大概率可用]（Gitee 返回 451 内容拦截，raw 链接下不了；需从源包 zip 解压后在 App 内本地导入）"
+  },
+  {
+    "name": "漫小肆",
+    "fileName": "mxs.js",
+    "key": "mxs",
+    "version": "1.0.1",
+    "sha256": "0f7a975ba7d4017484ffaf033dd6c88cffb6ff3f55ccda541f2940dd09ba51a3",
+    "description": "[测试机网络被封，设备/代理下大概率可用]（Gitee 返回 451 内容拦截，raw 链接下不了；需从源包 zip 解压后在 App 内本地导入）"
+  },
+  {
+    "name": "H-Comic",
+    "fileName": "hcomic.js",
+    "key": "hcomic",
+    "version": "1.0.0",
+    "sha256": "045ae502661353b2188d6c23769171eeb8fa2415ddfd5112477363e466ea451b",
+    "description": "[实测全链路正常]（Gitee 返回 451 内容拦截，raw 链接下不了；需从源包 zip 解压后在 App 内本地导入）"
+  },
+  {
+    "name": "jcomic.net",
+    "fileName": "jcomic.js",
+    "key": "jcomic",
+    "version": "1.0.0",
+    "sha256": "aeb0f2f2b99e0780ae26504902c730117a2c187a28d9dcd9feabbce073731616",
+    "description": "[测试机网络被封，设备/代理下大概率可用]（Gitee 返回 451 内容拦截，raw 链接下不了；需从源包 zip 解压后在 App 内本地导入）"
+  }
+]
