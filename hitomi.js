@@ -1076,7 +1076,7 @@ class Hitomi extends ComicSource {
   // unique id of the source
   key = "hitomi";
 
-  version = "1.1.8";
+  version = "1.1.9";
 
   minAppVersion = "1.4.6";
 
@@ -1639,17 +1639,36 @@ class Hitomi extends ComicSource {
         onLoadFailed: async () => {
           const m = /\/([0-9a-f]{64})\./.exec(fixed);
           if (!m) return null;
-          try {
-            const [full] = await get_image_srcs([{ hash: m[1] }]);
-            if (!full || full === fixed) return null;
-            return {
-              url: full,
-              headers: { ...browserImageHeaders },
-              onLoadFailed: () => null,
-            };
-          } catch (_) {
-            return null;
-          }
+          const hash = m[1];
+          const shard = hash.slice(-1) + "/" + hash.slice(-3, -1) + "/" + hash;
+          // 回退链（2026-12-20）：webpsmalltn 部分哈希 404
+          // （同批有成功，非整域拦截）→ tn/avifsmallbigtn
+          // → tn/smalltn jpg → 正文全图，逐级 onLoadFailed。
+          const candidates = [
+            "https://tn." + domain2 + "/avifsmallbigtn/" + shard + ".avif",
+            "https://tn." + domain2 + "/smalltn/" + shard + ".jpg",
+          ].filter((u) => u !== fixed);
+          const step = async (i) => {
+            if (i < candidates.length) {
+              return {
+                url: candidates[i],
+                headers: { ...browserImageHeaders },
+                onLoadFailed: () => step(i + 1),
+              };
+            }
+            try {
+              const [full] = await get_image_srcs([{ hash }]);
+              if (!full || full === fixed) return null;
+              return {
+                url: full,
+                headers: { ...browserImageHeaders },
+                onLoadFailed: () => null,
+              };
+            } catch (_) {
+              return null;
+            }
+          };
+          return step(0);
         },
       };
     },

@@ -75,8 +75,8 @@
     "name": "hitomi.la",
     "fileName": "hitomi.js",
     "key": "hitomi",
-    "version": "1.1.8",
-    "sha256": "49c5b585720800792ec074082aaa88d12f5d1107fd76e2db428190e60c114cf5",
+    "version": "1.1.9",
+    "sha256": "98a3acca0a321a5569da4e56855b1cb5b412b5c1178d2ef977a75c7402f50779",
     "description": "[正文实测正常；封面已改 webp 小图（1.1.8），待真机确认出图 2026-12-20]"
   },
   {
